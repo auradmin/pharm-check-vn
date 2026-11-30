@@ -8,7 +8,7 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({ onReset, hasContent }) => {
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-sky-200/80 bg-white/90 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
         <a
           href="#workspace"

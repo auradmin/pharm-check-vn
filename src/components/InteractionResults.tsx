@@ -94,19 +94,19 @@ export const InteractionResults: React.FC<InteractionResultsProps> = ({ result }
               {counts.total}
             </div>
           </div>
-          <div className="p-4">
+          <div className="bg-rose-50/75 p-4">
             <div className="text-xs font-medium text-rose-700">✖ Nghiêm trọng</div>
             <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-rose-700">
               {counts.severe}
             </div>
           </div>
-          <div className="p-4">
+          <div className="bg-amber-50/75 p-4">
             <div className="text-xs font-medium text-amber-700">▲ Trung bình</div>
             <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-amber-700">
               {counts.moderate}
             </div>
           </div>
-          <div className="p-4">
+          <div className="bg-sky-50/75 p-4">
             <div className="text-xs font-medium text-sky-700">● Nhẹ</div>
             <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-sky-700">
               {counts.mild}
@@ -115,7 +115,7 @@ export const InteractionResults: React.FC<InteractionResultsProps> = ({ result }
         </div>
 
         {/* Pharmacist Summary */}
-        <div className="border-t border-slate-200 bg-slate-50/70 px-5 py-4">
+        <div className="border-t border-sky-100 bg-sky-50/60 px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span className="font-medium text-slate-700">Nhận định của Dược sĩ lâm sàng</span>
             {formattedTime && (
@@ -289,7 +289,7 @@ const InteractionRow: React.FC<{ item: DrugInteractionItem }> = ({ item }) => {
   const meta = SEVERITY_META[item.severity] ?? SEVERITY_META['Trung bình'];
 
   return (
-    <article className="p-5 sm:p-6">
+    <article className={`p-5 sm:p-6 ${meta.surfaceClass}`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
         <h4 className="font-display text-base font-semibold text-slate-900">
           {item.drugA} <span className="mx-1.5 text-slate-400 font-normal">↔</span> {item.drugB}

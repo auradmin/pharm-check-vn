@@ -151,7 +151,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-cyan-100/75 via-sky-50 to-indigo-100/70 text-slate-900">
       <TopBar
         onReset={handleReset}
         hasContent={Boolean(medicationsText.trim() || patientContext.trim() || result)}
@@ -180,7 +180,7 @@ export default function App() {
             <div className="space-y-6 lg:col-span-5 xl:col-span-4">
               <form
                 onSubmit={handleSubmit}
-                className="rounded-lg border border-slate-200 bg-white p-5 space-y-5"
+                className="rounded-lg border border-sky-200/80 bg-white/95 p-5 space-y-5 shadow-xs"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -364,7 +364,7 @@ export default function App() {
               ) : result ? (
                 <InteractionResults result={result} />
               ) : (
-                <div className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8 space-y-6">
+                <div className="rounded-lg border border-sky-200/80 bg-white/95 p-6 sm:p-8 space-y-6 shadow-xs">
                   <div>
                     <h2 className="font-display text-lg font-semibold text-slate-900">
                       Sẵn sàng phân tích tương tác thuốc
@@ -411,7 +411,7 @@ export default function App() {
         {/* Sample Clinical Cases Section */}
         <section
           id="sample-cases"
-          className="border-t border-slate-200 bg-white py-10"
+          className="border-t border-sky-200/80 bg-teal-50/55 py-10"
         >
           <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
@@ -435,7 +435,7 @@ export default function App() {
                   key={sample.id}
                   type="button"
                   onClick={() => handleLoadSample(sample)}
-                  className="group flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/50 p-5 text-left transition-colors hover:border-blue-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="group flex flex-col justify-between rounded-lg border border-sky-200/80 bg-white/95 p-5 text-left transition-colors hover:border-blue-400 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
@@ -464,30 +464,30 @@ export default function App() {
         {/* Severity Classification Guide */}
         <section
           id="severity-guide"
-          className="border-t border-slate-200 bg-slate-50 py-10"
+          className="border-t border-sky-200/80 bg-gradient-to-b from-sky-50/90 to-indigo-50/75 py-10"
         >
           <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
             <h2 className="font-display text-lg font-semibold text-slate-900">
               Quy chuẩn phân loại mức độ nghiêm trọng
             </h2>
             <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-lg border border-slate-200 bg-white p-5">
+              <div className="rounded-lg border border-rose-200 bg-rose-50/85 p-5">
                 <div className="text-sm font-semibold text-rose-700">✖ Nghiêm trọng</div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">
                   Nguy cơ gây biến cố bất lợi nặng, đe dọa tính mạng hoặc tổn thương cơ quan không
                   hồi phục. Thường chống chỉ định phối hợp hoặc bắt buộc đổi thuốc thay thế.
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-white p-5">
+              <div className="rounded-lg border border-amber-200 bg-amber-50/85 p-5">
                 <div className="text-sm font-semibold text-amber-700">▲ Trung bình</div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">
                   Làm thay đổi đáng kể nồng độ hoặc hiệu lực thuốc, có thể làm nặng thêm tình trạng
                   lâm sàng. Cần hiệu chỉnh liều, giãn cách giờ uống hoặc theo dõi xét nghiệm định kỳ.
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-white p-5">
+              <div className="rounded-lg border border-sky-200 bg-sky-50/90 p-5">
                 <div className="text-sm font-semibold text-sky-700">● Nhẹ</div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">
                   Mức độ ảnh hưởng lâm sàng hạn chế và thường không đòi hỏi thay đổi phác đồ. Sinh
                   viên cần nhận biết cơ chế để tư vấn bệnh nhân theo dõi triệu chứng nhẹ.
                 </p>
@@ -497,7 +497,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-6">
+      <footer className="border-t border-sky-200/80 bg-white/90 py-6">
         <div className="mx-auto flex max-w-[1360px] flex-col gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>PharmCheck VN · Trợ lý học tập Dược lâm sàng cho sinh viên Dược</span>
           <span>Luôn đối chiếu Dược thư Quốc gia Việt Nam và hướng dẫn điều trị hiện hành</span>
