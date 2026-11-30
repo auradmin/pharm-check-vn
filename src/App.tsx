@@ -161,6 +161,11 @@ export default function App() {
         {/* Workspace Hero & Asymmetric Split Console */}
         <section id="workspace" className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-8 max-w-3xl">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+              <span>Họ tên: <strong className="font-semibold text-slate-900">Nguyễn Văn A</strong></span>
+              <span className="text-slate-300" aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">MSSV: <strong className="font-semibold text-slate-900">12345678</strong></span>
+            </div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[#234fbd] sm:text-3xl text-balance">
               Trợ lý Tra cứu &amp; Cảnh báo Tương tác Thuốc
             </h1>
