@@ -499,7 +499,7 @@ export default function App() {
 
       <footer className="border-t border-sky-200/80 bg-white/90 py-6">
         <div className="mx-auto flex max-w-[1360px] flex-col gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <span>PharmCheck VN · Trợ lý học tập Dược lâm sàng cho sinh viên Dược</span>
+          <span>Copyright © 2026 PharmCheck VN</span>
           <span>Luôn đối chiếu Dược thư Quốc gia Việt Nam và hướng dẫn điều trị hiện hành</span>
         </div>
       </footer>
