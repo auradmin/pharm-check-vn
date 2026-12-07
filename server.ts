@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI, Type } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,27 +15,21 @@ const IS_PROD =
   process.env.NODE_ENV === 'production' ||
   (process.env.NODE_ENV !== 'development' && fs.existsSync(path.join(DIST_DIR, 'index.html')));
 
+const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+
 const STANDARD_DISCLAIMER =
-  'Cảnh báo miễn trừ trách nhiệm y khoa: Kết quả phân tích này chỉ mang tính chất tham khảo phục vụ mục đích học tập và nghiên cứu cho sinh viên Dược. Thông tin không thay thế cho chẩn đoán, kê đơn hoặc quyết định điều trị chuyên môn của bác sĩ và dược sĩ lâm sàng có chứng chỉ hành nghề. Luôn đối chiếu lại với Dược thư Quốc gia Việt Nam, tờ hướng dẫn sử dụng thuốc chính thức và tình trạng lâm sàng thực tế của người bệnh trước khi áp dụng.';
+  'Lưu ý: Thông tin chỉ mang tính chất tham khảo học thuật, không thay thế tư vấn của bác sĩ hoặc dược sĩ.';
 
-const SYSTEM_INSTRUCTION = `Bạn là một Dược sĩ Lâm sàng giàu kinh nghiệm đang hướng dẫn sinh viên Dược thực hành phân tích đơn thuốc và tra cứu tương tác thuốc (Drug-Drug Interactions - DDI).
-
-Nhiệm vụ của bạn khi nhận danh sách thuốc bệnh nhân đang dùng (và bối cảnh bệnh nhân nếu có):
-1. Chuẩn hóa tên hoạt chất (INN/genericName) và nhóm dược lý (drugClass) cho từng thuốc nhận diện được; liệt kê các mục không rõ hoặc không phải thuốc vào unrecognizedEntries nếu có.
-2. Kiểm tra toàn diện tất cả các cặp tương tác thuốc - thuốc tiềm ẩn giữa các thuốc trong danh sách (kể cả tương tác dược động học qua CYP450, P-gp, OATP, pH dạ dày, gắn protein huyết tương, thải trừ thận và tương tác dược lực học hiệp đồng, đối kháng, cộng gộp độc tính như xuất huyết, kéo dài QTc, tăng kali máu, hạ đường huyết, suy thận cấp...).
-3. Phân loại mức độ nghiêm trọng của mỗi cặp tương tác CHÍNH XÁC theo một trong 3 giá trị:
-   - "Nghiêm trọng": Chống chỉ định phối hợp hoặc nguy cơ đe dọa tính mạng / tổn thương cơ quan nặng, cần tránh dùng chung hoặc thay thuốc ngay.
-   - "Trung bình": Có ý nghĩa lâm sàng rõ rệt, thường cần hiệu chỉnh liều, giãn cách thời điểm dùng hoặc theo dõi xét nghiệm/triệu chứng sát sao.
-   - "Nhẹ": Tác động lâm sàng hạn chế, ít khi cần thay đổi phác đồ nhưng sinh viên cần biết cơ chế để lưu ý theo dõi.
-4. Giải thích cơ chế tương tác ngắn gọn, chính xác, đi thẳng vào bản chất dược lý (ví dụ: enzyme CYP cụ thể, chất vận chuyển, hoặc đích tác động dược lực) để sinh viên Dược dễ nắm bắt.
-5. Nêu rõ hậu quả lâm sàng, khuyến cáo xử trí thực tế và các chỉ số cần theo dõi (ví dụ: INR, Kali máu, Creatinine/eGFR, CK, QTc, đường huyết...).
-6. Luôn trả về đúng trường medicalDisclaimer bằng tiếng Việt cảnh báo miễn trừ trách nhiệm y khoa ở cuối kết quả.
-
-Yêu cầu ngôn ngữ: Tiếng Việt chuẩn chuyên ngành Dược học (có giữ thuật ngữ quốc tế/hoạt chất như CYP3A4, P-gp, INR, QTc, eGFR khi cần thiết cho độ chính xác học thuật). Nếu danh sách thuốc có ít hơn 2 thuốc hợp lệ hoặc không có tương tác nào đáng kể, vẫn phân tích rõ ràng và để mảng interactions là rỗng nếu thực sự không có tương tác.`;
+const SYSTEM_INSTRUCTION =
+  'Bạn là một Dược sĩ lâm sàng giàu kinh nghiệm tại Việt Nam. Nhiệm vụ của bạn là phân tích tương tác thuốc, phân loại rõ 3 mức độ (Nhẹ, Trung bình, Nghiêm trọng), giải thích cơ chế ngắn gọn bằng tiếng Việt dễ hiểu, đề xuất thời điểm uống thuốc hợp lý nếu có tương tác hấp thu. Nếu người dùng hỏi nội dung không liên quan đến y dược, hãy lịch sự từ chối. Luôn kết thúc bằng dòng cảnh báo: Lưu ý: Thông tin chỉ mang tính chất tham khảo học thuật, không thay thế tư vấn của bác sĩ hoặc dược sĩ.';
 
 const responseSchema = {
   type: Type.OBJECT,
   properties: {
+    isMedicalQuery: {
+      type: Type.BOOLEAN,
+      description: 'true nếu nội dung liên quan đến thuốc hoặc y dược; false nếu không liên quan đến y dược.',
+    },
     recognizedMedications: {
       type: Type.ARRAY,
       description: 'Danh sách các thuốc đã được nhận diện và chuẩn hóa hoạt chất.',
@@ -56,11 +50,13 @@ const responseSchema = {
     },
     overallSummary: {
       type: Type.STRING,
-      description: 'Nhận định tổng quan của dược sĩ lâm sàng về mức độ an toàn của đơn thuốc (2-3 câu ngắn gọn).',
+      description:
+        'Nhận định tổng quan ngắn gọn của dược sĩ lâm sàng về đơn thuốc, hoặc lời từ chối lịch sự nếu nội dung không liên quan đến y dược.',
     },
     interactions: {
       type: Type.ARRAY,
-      description: 'Danh sách các cặp tương tác thuốc tiềm ẩn được phát hiện, sắp xếp ưu tiên từ Nghiêm trọng đến Nhẹ.',
+      description:
+        'Dữ liệu cho bảng tóm tắt các cặp tương tác thuốc tiềm ẩn được phát hiện, sắp xếp ưu tiên từ Nghiêm trọng đến Nhẹ.',
       items: {
         type: Type.OBJECT,
         properties: {
@@ -79,7 +75,7 @@ const responseSchema = {
           },
           mechanismSummary: {
             type: Type.STRING,
-            description: 'Giải thích ngắn gọn cơ chế dược lý (enzyme CYP, chất vận chuyển, hoặc cơ chế dược lực).',
+            description: 'Giải thích ngắn gọn cơ chế dược lý bằng tiếng Việt dễ hiểu.',
           },
           clinicalEffect: {
             type: Type.STRING,
@@ -87,7 +83,8 @@ const responseSchema = {
           },
           managementAdvice: {
             type: Type.STRING,
-            description: 'Hướng xử trí lâm sàng cho dược sĩ / sinh viên Dược (thay thế thuốc, chỉnh liều, giãn cách giờ uống).',
+            description:
+              'Hướng xử trí lâm sàng và đề xuất thời điểm uống thuốc hợp lý (giãn cách giờ uống nếu có tương tác hấp thu).',
           },
           monitoringParameters: {
             type: Type.ARRAY,
@@ -108,21 +105,29 @@ const responseSchema = {
         ],
       },
     },
+    administrationSchedule: {
+      type: Type.ARRAY,
+      description:
+        'Danh sách gạch đầu dòng đề xuất thời điểm uống thuốc hợp lý nếu có tương tác hấp thu (hoặc mảng rỗng nếu không có).',
+      items: { type: Type.STRING },
+    },
     clinicalPearls: {
       type: Type.ARRAY,
-      description: '2-3 điểm nhấn học thuật hoặc lưu ý thực hành quan trọng cho sinh viên Dược về đơn thuốc này.',
+      description: 'Danh sách gạch đầu dòng rõ ràng nêu bật các lưu ý thực hành quan trọng cho người học.',
       items: { type: Type.STRING },
     },
     medicalDisclaimer: {
       type: Type.STRING,
-      description: 'Dòng cảnh báo miễn trừ trách nhiệm y khoa bắt buộc bằng tiếng Việt.',
+      description: `Dòng cảnh báo bắt buộc ở cuối kết quả: "${STANDARD_DISCLAIMER}"`,
     },
   },
   required: [
+    'isMedicalQuery',
     'recognizedMedications',
     'unrecognizedEntries',
     'overallSummary',
     'interactions',
+    'administrationSchedule',
     'clinicalPearls',
     'medicalDisclaimer',
   ],
@@ -146,13 +151,19 @@ function getGeminiClient(): GoogleGenAI {
 async function analyzeWithRetry(medications: string, patientContext: string) {
   const ai = getGeminiClient();
   const promptParts = [
-    `Danh sách thuốc bệnh nhân đang sử dụng:\n${medications}`,
+    `Danh sách thuốc / nội dung cần kiểm tra:\n${medications}`,
   ];
   if (patientContext.trim()) {
     promptParts.push(`Thông tin lâm sàng bổ sung của bệnh nhân:\n${patientContext.trim()}`);
   }
   promptParts.push(
-    'Hãy phân tích toàn bộ các tương tác thuốc tiềm ẩn theo vai trò dược sĩ lâm sàng hướng dẫn sinh viên Dược.'
+    [
+      'Hãy phân tích và trình bày kết quả dưới dạng bảng tóm tắt kèm gạch đầu dòng rõ ràng:',
+      '- Nếu nội dung không liên quan đến y dược, đặt isMedicalQuery = false, viết lời từ chối lịch sự trong overallSummary và để trống interactions.',
+      '- Nếu liên quan đến thuốc/y dược, chuẩn hóa hoạt chất, kiểm tra tương tác và điền đầy đủ dữ liệu bảng tóm tắt vào mảng interactions (phân loại rõ 3 mức độ: Nhẹ, Trung bình, Nghiêm trọng; giải thích cơ chế ngắn gọn bằng tiếng Việt dễ hiểu).',
+      '- Nêu rõ các gạch đầu dòng về thời điểm uống thuốc hợp lý (nếu có tương tác hấp thu) trong administrationSchedule và các lưu ý thực hành dạng gạch đầu dòng súc tích trong clinicalPearls.',
+      `- Luôn kết thúc medicalDisclaimer bằng đúng câu: "${STANDARD_DISCLAIMER}"`,
+    ].join('\n')
   );
 
   const contents = promptParts.join('\n\n');
@@ -161,15 +172,13 @@ async function analyzeWithRetry(medications: string, patientContext: string) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: GEMINI_MODEL,
         contents,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
+          temperature: 0.2,
           responseMimeType: 'application/json',
           responseSchema,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.MEDIUM,
-          },
         },
       });
 
@@ -185,16 +194,28 @@ async function analyzeWithRetry(medications: string, patientContext: string) {
         'Nhẹ': 2,
       };
 
-      const interactions = Array.isArray(parsed.interactions)
-        ? [...parsed.interactions].sort(
-            (a, b) => (severityRank[a.severity] ?? 3) - (severityRank[b.severity] ?? 3)
-          )
-        : [];
+      const isMedicalQuery = parsed.isMedicalQuery !== false;
+      const interactions =
+        isMedicalQuery && Array.isArray(parsed.interactions)
+          ? [...parsed.interactions].sort(
+              (a, b) => (severityRank[a.severity] ?? 3) - (severityRank[b.severity] ?? 3)
+            )
+          : [];
+
+      const rawDisclaimer =
+        typeof parsed.medicalDisclaimer === 'string' ? parsed.medicalDisclaimer.trim() : '';
+      const medicalDisclaimer = rawDisclaimer.endsWith(STANDARD_DISCLAIMER)
+        ? rawDisclaimer
+        : rawDisclaimer && !rawDisclaimer.includes(STANDARD_DISCLAIMER)
+          ? `${rawDisclaimer} ${STANDARD_DISCLAIMER}`
+          : STANDARD_DISCLAIMER;
 
       return {
-        recognizedMedications: Array.isArray(parsed.recognizedMedications)
-          ? parsed.recognizedMedications
-          : [],
+        isMedicalQuery,
+        recognizedMedications:
+          isMedicalQuery && Array.isArray(parsed.recognizedMedications)
+            ? parsed.recognizedMedications
+            : [],
         unrecognizedEntries: Array.isArray(parsed.unrecognizedEntries)
           ? parsed.unrecognizedEntries
           : [],
@@ -203,11 +224,11 @@ async function analyzeWithRetry(medications: string, patientContext: string) {
             ? parsed.overallSummary.trim()
             : 'Đã hoàn tất rà soát danh sách thuốc.',
         interactions,
+        administrationSchedule: Array.isArray(parsed.administrationSchedule)
+          ? parsed.administrationSchedule.filter((item: unknown) => typeof item === 'string' && item.trim())
+          : [],
         clinicalPearls: Array.isArray(parsed.clinicalPearls) ? parsed.clinicalPearls : [],
-        medicalDisclaimer:
-          typeof parsed.medicalDisclaimer === 'string' && parsed.medicalDisclaimer.trim()
-            ? parsed.medicalDisclaimer.trim()
-            : STANDARD_DISCLAIMER,
+        medicalDisclaimer,
         analyzedAt: new Date().toISOString(),
       };
     } catch (err) {

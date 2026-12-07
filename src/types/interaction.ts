@@ -24,10 +24,12 @@ export interface DrugInteractionItem {
 }
 
 export interface InteractionAnalysisResponse {
+  isMedicalQuery?: boolean;
   recognizedMedications: RecognizedMedication[];
   unrecognizedEntries: string[];
   overallSummary: string;
   interactions: DrugInteractionItem[];
+  administrationSchedule?: string[];
   clinicalPearls: string[];
   medicalDisclaimer: string;
   analyzedAt: string;

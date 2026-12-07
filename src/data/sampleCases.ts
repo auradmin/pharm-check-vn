@@ -36,4 +36,4 @@ export const SAMPLE_CLINICAL_CASES: SampleClinicalCase[] = [
 ];
 
 export const DEFAULT_MEDICAL_DISCLAIMER =
-  'Cảnh báo miễn trừ trách nhiệm y khoa: Kết quả phân tích này chỉ mang tính chất tham khảo phục vụ mục đích học tập và nghiên cứu cho sinh viên Dược. Thông tin không thay thế cho chẩn đoán, kê đơn hoặc quyết định điều trị chuyên môn của bác sĩ và dược sĩ lâm sàng có chứng chỉ hành nghề. Luôn đối chiếu lại với Dược thư Quốc gia Việt Nam, tờ hướng dẫn sử dụng thuốc chính thức và tình trạng lâm sàng thực tế của người bệnh trước khi áp dụng.';
+  'Lưu ý: Thông tin chỉ mang tính chất tham khảo học thuật, không thay thế tư vấn của bác sĩ hoặc dược sĩ.';
