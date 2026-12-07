@@ -1,84 +1,55 @@
-# PharmCheck VN — Trợ lý Tra cứu & Cảnh báo Tương tác Thuốc
+# 💊 PharmCheck VN – Trợ lý Tra cứu & Cảnh báo Tương tác Thuốc
 
-Ứng dụng web hỗ trợ sinh viên Dược thực hành phân tích đơn thuốc, rà soát tương tác thuốc tiềm ẩn theo vai trò Dược sĩ lâm sàng, phân loại mức độ nghiêm trọng và giải thích cơ chế dược động học / dược lực học.
+## 1. Giới thiệu về ứng dụng
+**PharmCheck VN** là ứng dụng web tích hợp Trí tuệ nhân tạo (AI Agent) được xây dựng trên nền tảng **Google AI Studio** và triển khai qua **Vercel** trong khuôn khổ học phần *Nhập môn công nghệ số và Trí tuệ nhân tạo*. Ứng dụng hỗ trợ kiểm tra nhanh các tương tác thuốc tiềm ẩn và giải thích cơ chế dược lý cơ bản.
+- **Demo trực tuyến:** https://pharm-check-vn.vercel.app
+- **Kho lưu trữ mã nguồn:** https://github.com/auradmin/pharm-check-vn
 
-## Tính năng chính
+## 2. Đối tượng sử dụng
+- Sinh viên các ngành Dược học, Y khoa, Điều dưỡng dùng để ôn tập và tra cứu nhanh kiến thức tương tác thuốc.
+- Giảng viên sử dụng làm học liệu minh họa ứng dụng AI tạo sinh trong lĩnh vực Sức khỏe.
+- Người dùng phổ thông muốn tìm hiểu thông tin tham khảo trước khi trao đổi với bác sĩ/dược sĩ.
 
-- **Nhập đơn thuốc linh hoạt**: Nhập danh sách nhiều thuốc cùng lúc (ngăn cách bằng dấu phẩy hoặc xuống dòng), thêm nhanh từng thuốc và bổ sung bối cảnh lâm sàng của bệnh nhân.
-- **Chuẩn hóa hoạt chất**: Nhận diện và đối chiếu tên thuốc nhập vào sang tên hoạt chất chuẩn quốc tế (INN) và nhóm dược lý.
-- **Phân tích & phân loại mức độ tương tác**: Phân chia rõ ràng theo 3 mức độ (`Nghiêm trọng`, `Trung bình`, `Nhẹ`) cùng bộ lọc trực quan.
-- **Giải thích cơ chế & hướng xử trí**: Trình bày ngắn gọn cơ chế dược động học / dược lực học, hậu quả lâm sàng, khuyến cáo xử trí và chỉ số cần theo dõi.
-- **Ca lâm sàng mẫu & lịch sử tra cứu**: Tích hợp sẵn 4 ca lâm sàng thực hành và lưu 5 lần tra cứu gần nhất trên trình duyệt.
-- **Cảnh báo miễn trừ trách nhiệm y khoa**: Luôn hiển thị ở cuối mỗi kết quả phân tích.
+## 3. Chức năng ứng dụng
+- **Phân tích tương tác thuốc thông minh:** Tiếp nhận danh sách từ 2 loại thuốc trở lên và đánh giá nguy cơ tương tác chéo.
+- **Phân loại mức độ nghiêm trọng:** Gắn nhãn trực quan theo 3 cấp độ: **Nhẹ**, **Trung bình**, **Nghiêm trọng**.
+- **Giải thích cơ chế ngắn gọn:** Trình bày cơ chế dược động học/dược lực học dễ hiểu và khuyến nghị hướng xử trí tham khảo.
+- **Cảnh báo an toàn y khoa:** Luôn hiển thị thông báo miễn trừ trách nhiệm ở cuối mọi kết quả phản hồi.
 
-## Công nghệ sử dụng
-
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS, Lucide Icons
-- **Backend**: Node.js, Express
-- **AI SDK**: `@google/genai`
-
-## Cài đặt và chạy cục bộ
-
-### 1. Yêu cầu môi trường
-
-- Node.js >= 22
-
-### 2. Cài đặt phụ thuộc
-
+## 4. Cách triển khai ứng dụng
+### Cách 1: Triển khai trực tuyến trên Vercel (Khuyến nghị)
+1. Fork hoặc Import kho lưu trữ `https://github.com/auradmin/pharm-check-vn` vào **Vercel**.
+2. Trong mục **Environment Variables**, thêm các biến môi trường: `GEMINI_API_KEY` = `<API_Key_của_bạn>` và `GEMINI_MODEL` = `gemini-2.5-flash`.
+3. Nhấn **Deploy** và chờ hệ thống khởi tạo đường dẫn `.vercel.app`.
+### Cách 2: Chạy thử nghiệm trên máy tính cá nhân (Local)
 ```bash
+git clone https://github.com/auradmin/pharm-check-vn.git
+cd pharm-check-vn
 npm install
-```
-
-### 3. Cấu hình biến môi trường
-
-Sao chép file `.env.example` thành `.env` và điền khóa API:
-
-```env
-GEMINI_API_KEY="your_gemini_api_key"
-```
-
-### 4. Chạy ứng dụng
-
-- **Môi trường phát triển** (chạy đồng thời Express API và Vite middleware trên cổng `3000`):
-
-```bash
+# Tạo file .env.local với nội dung:
+# GEMINI_API_KEY=your_api_key_here
+# GEMINI_MODEL=gemini-2.5-flash
 npm run dev
 ```
 
-- **Kiểm tra kiểu TypeScript**:
+## 5. Cách sử dụng ứng dụng
+1. Truy cập địa chỉ trang web đã triển khai trên trình duyệt.
+2. Nhập tên các loại thuốc đang sử dụng vào ô nhập liệu (ví dụ: *Warfarin, Aspirin, Ibuprofen*).
+3. Nhấn nút **Phân tích** và chờ AI Agent xử lý trong vài giây.
+4. Đọc bảng đánh giá mức độ tương tác, giải thích cơ chế và lưu ý dòng cảnh báo y khoa ở cuối trang.
 
-```bash
-npm run lint
-```
+## 6. Cách cập nhật và nâng cấp ứng dụng
+1. Mở dự án trong chế độ **Build** trên **Google AI Studio**.
+2. Nhập yêu cầu chỉnh sửa giao diện/tính năng mới vào khung chat của AI Studio và kiểm thử trên **Preview**.
+3. Mở **Settings > GitHub**, nhấn **Push changes to GitHub** để đồng bộ mã nguồn mới.
+4. **Vercel** sẽ tự động phát hiện commit mới và triển khai lại (Auto-Deploy) sau 1–2 phút.
 
-- **Build và chạy production**:
+## 7. Thông tin liên hệ của nhà phát triển
+- **Họ và tên:** Nguyễn Văn A
+- **MSSV:** 26110001 – Lớp: 24DTH01
+- **Đơn vị:** Khoa Công nghệ Thông tin, Trường Đại học Gia Định
+- **Email:** nguyenvana@student.giadinh.edu.vn
+- **GitHub:** https://github.com/auradmin
 
-```bash
-npm run build
-npm start
-```
-
-## Cấu trúc thư mục chính
-
-```text
-├── index.html
-├── server.ts                  # Máy chủ Express & endpoint /api/analyze-interactions
-├── vite.config.ts
-├── src/
-│   ├── App.tsx                # Giao diện chính và quản lý trạng thái tra cứu
-│   ├── components/
-│   │   ├── TopBar.tsx         # Thanh điều hướng đầu trang
-│   │   └── InteractionResults.tsx # Hiển thị kết quả phân tích và bộ lọc mức độ
-│   ├── data/
-│   │   └── sampleCases.ts     # Danh sách ca lâm sàng mẫu và nội dung miễn trừ trách nhiệm
-│   └── types/
-│       └── interaction.ts     # Định nghĩa kiểu dữ liệu TypeScript
-```
-
-## Lưu ý y khoa
-
-Kết quả phân tích chỉ mang tính chất tham khảo phục vụ mục đích học tập và nghiên cứu cho sinh viên Dược, không thay thế cho chẩn đoán, kê đơn hoặc quyết định điều trị chuyên môn của bác sĩ và dược sĩ lâm sàng.
-
----
-
-Copyright © 2026 PharmCheck VN
+## 8. Thông tin về bản quyền
+Copyright © 2026 Nguyễn Văn A. Dự án được phát hành theo giấy phép **MIT License** phục vụ mục đích học tập và nghiên cứu. *Lưu ý: Mọi thông tin do AI cung cấp chỉ mang tính chất tham khảo giáo dục, không thay thế chẩn đoán hay chỉ định của nhân viên y tế.*
