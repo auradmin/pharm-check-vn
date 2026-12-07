@@ -44,6 +44,12 @@ npm run dev
 3. Mở **Settings > GitHub**, nhấn **Push changes to GitHub** để đồng bộ mã nguồn mới.
 4. **Vercel** sẽ tự động phát hiện commit mới và triển khai lại (Auto-Deploy) sau 1–2 phút.
 
+## Cấu hình & Tùy chỉnh AI Agent
+- **Mô hình LLM:** Cấu hình động qua biến môi trường `GEMINI_MODEL` (mặc định: `gemini-2.5-flash`).
+- **Tham số sinh nội dung:** `temperature = 0.2` (đảm bảo tính nhất quán, bám sát kiến thức dược lý).
+- **System Prompt:** Thiết lập vai trò Dược sĩ lâm sàng, bắt buộc phân loại 3 mức độ tương tác, từ chối câu hỏi ngoài phạm vi y dược và luôn đính kèm cảnh báo miễn trừ trách nhiệm.
+- **Biến môi trường bắt buộc:** `GEMINI_API_KEY` và `GEMINI_MODEL` (cấu hình trong AI Studio Secrets và Vercel Environment Variables).
+
 ## 7. Thông tin liên hệ của nhà phát triển
 - **Họ và tên:** Nguyễn Văn A
 - **MSSV:** 26110001 – Lớp: 24DTH01
